@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Analisi di un Testo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    textarea { width: 100%; height: 100px; }
+    pre { background: #f4f4f4; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>Analisi di un Testo</h1>
+
+<textarea id="inputTesto" placeholder="Inserisci una frase o un breve testo..."></textarea>
+<br><br>
+<label for="carattere">Carattere da cercare:</label>
+<input type="text" id="carattere" maxlength="1" style="width: 20px; text-align:center;" />
+<button onclick="analizzaTesto()">Analizza</button>
+
+<h2>Risultati:</h2>
+<pre id="output"></pre>
+
+<script>
+  // Conta il numero di parole (separate da spazi)
+  function contaParole(testo) {
+    // Splitta usando spazi, filtro per rimuovere elementi vuoti (es. spazi multipli)
+    let parole = testo.trim().split(/\s+/);
+    if (parole[0] === "") return 0; // se stringa vuota
+    return parole.length;
+  }
+
+  // Conta quante volte un carattere appare nel testo (case insensitive)
+  function contaOccorrenze(testo, carattere) {
+    if (!carattere) return 0;
+    let count = 0;
+    let c = carattere.toLowerCase();
+    for (let ch of testo.toLowerCase()) {
+      if (ch === c) count++;
+    }
+    return count;
+  }
+
+  // Stampa la frequenza di ogni lettera presente nel testo (solo lettere a-z)
+  function stampaFrequenzaLettere(testo) {
+    let freq = {};
+    let textLower = testo.toLowerCase();
+    for (let ch of textLower) {
+      if (ch >= 'a' && ch <= 'z') {
+        freq[ch] = (freq[ch] || 0) + 1;
+      }
+    }
+    return freq;
+  }
+
+  // Restituisce la parola più lunga nel testo
+  function parolaPiuLunga(testo) {
+    let parole = testo.trim().split(/\s+/);
+    let maxParola = "";
+    for (let parola of parole) {
+      if (parola.length > maxParola.length) {
+        maxParola = parola;
+      }
+    }
+    return maxParola;
+  }
+
+  // Funzione principale per analizzare e stampare i risultati
+  function analizzaTesto() {
+    let testo = document.getElementById("inputTesto").value;
+    let carattere = document.getElementById("carattere").value;
+
+    let numParole = contaParole(testo);
+    let occorrenze = contaOccorrenze(testo, carattere);
+    let freqLettere = stampaFrequenzaLettere(testo);
+    let parolaLunga = parolaPiuLunga(testo);
+
+    let output = `Numero di parole: ${numParole}\n`;
+    output += `Occorrenze del carattere '${carattere}': ${occorrenze}\n\n`;
+
+    output += `Frequenza lettere:\n`;
+    for (let lettera in freqLettere) {
+      output += `  ${lettera}: ${freqLettere[lettera]}\n`;
+    }
+
+    output += `\nParola più lunga: "${parolaLunga}"`;
+
+    document.getElementById("output").textContent = output;
+  }
+</script>
+
+</body>
+</html>

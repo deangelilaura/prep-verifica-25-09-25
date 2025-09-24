@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Classe ContoCorrente in JS</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    pre { background: #f4f4f4; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h1>Simulazione ContoCorrente</h1>
+
+<button onclick="main()">Esegui test</button>
+
+<h2>Output:</h2>
+<pre id="output"></pre>
+
+<script>
+  class ContoCorrente {
+    #titolare;
+    #numeroConto;
+    #saldo;
+
+    constructor(titolare, numeroConto) {
+      this.#titolare = titolare;
+      this.#numeroConto = numeroConto;
+      this.#saldo = 0;
+    }
+
+    versa(importo) {
+      if (importo > 0) {
+        this.#saldo += importo;
+      } else {
+        this._scriviOutput("Importo versato deve essere positivo.");
+      }
+    }
+
+    preleva(importo) {
+      if (importo <= 0) {
+        this._scriviOutput("Importo prelevato deve essere positivo.");
+        return false;
+      }
+      if (importo > this.#saldo) {
+        this._scriviOutput("Saldo insufficiente.");
+        return false;
+      }
+      this.#saldo -= importo;
+      return true;
+    }
+
+    getSaldo() {
+      return this.#saldo;
+    }
+
+    stampaEstrattoConto() {
+      let testo = `Titolare: ${this.#titolare}\n`;
+      testo += `Numero Conto: ${this.#numeroConto}\n`;
+      testo += `Saldo: €${this.#saldo.toFixed(2)}\n`;
+      testo += "------------------------------\n";
+      this._scriviOutput(testo);
+    }
+
+    _scriviOutput(testo) {
+      // Aggiunge testo all'elemento #output
+      const outputElem = document.getElementById("output");
+      outputElem.textContent += testo + "\n";
+    }
+  }
+
+  function main() {
+    // Pulisce output
+    document.getElementById("output").textContent = "";
+
+    let conto1 = new ContoCorrente("Mario Rossi", "IT1234567890");
+    let conto2 = new ContoCorrente("Luca Bianchi", "IT0987654321");
+
+    // Operazioni su conto1
+    conto1.versa(1000);
+    conto1.preleva(250);
+    conto1.preleva(900); // dovrebbe fallire, saldo insufficiente
+
+    // Operazioni su conto2
+    conto2.versa(500);
+    conto2.preleva(100);
+    conto2.versa(-50);  // dovrebbe dare errore importo negativo
+
+    // Stampa estratti conto
+    conto1.stampaEstrattoConto();
+    conto2.stampaEstrattoConto();
+  }
+</script>
+
+</body>
+</html>

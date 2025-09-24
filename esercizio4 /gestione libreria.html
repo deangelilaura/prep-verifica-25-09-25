@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestione Libreria</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    pre { background: #f4f4f4; padding: 10px; }
+    input { padding: 5px; }
+  </style>
+</head>
+<body>
+
+<h1>Gestione Libreria</h1>
+
+<button onclick="main()">Mostra inventario</button>
+<br><br>
+
+<label for="isbnInput">Cerca libro per ISBN:</label>
+<input type="text" id="isbnInput" placeholder="Inserisci ISBN" />
+<button onclick="cercaLibro()">Cerca</button>
+
+<h2>Output:</h2>
+<pre id="output"></pre>
+
+<script>
+  class Libro {
+    constructor(titolo, autore, annoPubblicazione, ISBN) {
+      this.titolo = titolo;
+      this.autore = autore;
+      this.annoPubblicazione = annoPubblicazione;
+      this.ISBN = ISBN;
+    }
+
+    mostraDettagli() {
+      return `Titolo: ${this.titolo}
+Autore: ${this.autore}
+Anno di Pubblicazione: ${this.annoPubblicazione}
+ISBN: ${this.ISBN}
+------------------------------`;
+    }
+  }
+
+  class Libreria {
+    constructor(nomeLibreria) {
+      this.nomeLibreria = nomeLibreria;
+      this.inventario = [];
+    }
+
+    aggiungiLibro(nuovoLibro) {
+      this.inventario.push(nuovoLibro);
+    }
+
+    cercaPerISBN(isbn) {
+      return this.inventario.find(libro => libro.ISBN === isbn) || null;
+    }
+
+    stampaInventario() {
+      let output = `Inventario della libreria "${this.nomeLibreria}":\n`;
+      if (this.inventario.length === 0) {
+        output += "L'inventario è vuoto.\n";
+      } else {
+        this.inventario.forEach(libro => {
+          output += libro.mostraDettagli() + "\n";
+        });
+      }
+      return output;
+    }
+  }
+
+  // Variabile globale per accedere anche da cercaLibro()
+  let libreria;
+
+  function main() {
+    // Inizializza libreria solo una volta
+    libreria = new Libreria("Libreria Centrale");
+
+    // Crea libri
+    const libro1 = new Libro("Il nome della rosa", "Umberto Eco", 1980, "978-8804325154");
+    const libro2 = new Libro("1984", "George Orwell", 1949, "978-0451524935");
+    const libro3 = new Libro("La coscienza di Zeno", "Italo Svevo", 1923, "978-8806220015");
+
+    // Aggiungi all'inventario
+    libreria.aggiungiLibro(libro1);
+    libreria.aggiungiLibro(libro2);
+    libreria.aggiungiLibro(libro3);
+
+    // Stampa inventario
+    document.getElementById("output").textContent = libreria.stampaInventario();
+  }
+
+  function cercaLibro() {
+    const isbn = document.getElementById("isbnInput").value.trim();
+    if (!libreria) {
+      document.getElementById("output").textContent = "Prima clicca su 'Mostra inventario' per inizializzare la libreria.";
+      return;
+    }
+
+    const libro = libreria.cercaPerISBN(isbn);
+    if (libro) {
+      document.getElementById("output").textContent = "Libro trovato:\n" + libro.mostraDettagli();
+    } else {
+      document.getElementById("output").textContent = `Nessun libro trovato con ISBN: ${isbn}`;
+    }
+  }
+</script>
+
+</body>
+</html>

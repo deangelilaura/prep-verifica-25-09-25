@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Anagrafica Persone (GUI)</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 30px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    input, button, select {
+      padding: 8px;
+      margin: 5px 0;
+    }
+
+    .container {
+      margin-bottom: 20px;
+    }
+
+    .output {
+      border: 1px solid #ccc;
+      padding: 10px;
+      background-color: #f9f9f9;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Gestione Anagrafica</h1>
+
+  <!-- Inserimento -->
+  <div class="container">
+    <h2>Inserisci Persona</h2>
+    <input type="text" id="nomeInput" placeholder="Nome">
+    <input type="number" id="etaInput" placeholder="Età">
+    <button onclick="inserisciPersona()">Aggiungi</button>
+  </div>
+
+  <!-- Ricerca -->
+  <div class="container">
+    <h2>Cerca Persona</h2>
+    <input type="text" id="cercaInput" placeholder="Nome da cercare">
+    <button onclick="cercaPersona()">Cerca</button>
+  </div>
+
+  <!-- Pulsanti operazioni -->
+  <div class="container">
+    <button onclick="stampaTutteLePersone()">Stampa Tutte le Persone</button>
+    <button onclick="calcolaEtaMedia()">Calcola Età Media</button>
+  </div>
+
+  <!-- Output -->
+  <div class="container">
+    <h2>Risultato</h2>
+    <div id="output" class="output"></div>
+  </div>
+
+  <script>
+    const MAX_PERSONE = 100;
+    const nomi = [];
+    const eta = [];
+
+    function inserisciPersona() {
+      const nome = document.getElementById("nomeInput").value.trim();
+      const etaVal = parseInt(document.getElementById("etaInput").value, 10);
+
+      if (!nome || isNaN(etaVal)) {
+        mostraOutput("⚠️ Inserisci un nome valido e un'età numerica.");
+        return;
+      }
+
+      if (nomi.length >= MAX_PERSONE) {
+        mostraOutput("❌ Raggiunto il numero massimo di persone.");
+        return;
+      }
+
+      nomi.push(nome);
+      eta.push(etaVal);
+      mostraOutput(`✅ Persona aggiunta: ${nome}, ${etaVal} anni`);
+
+      document.getElementById("nomeInput").value = "";
+      document.getElementById("etaInput").value = "";
+    }
+
+    function cercaPersona() {
+      const nomeDaCercare = document.getElementById("cercaInput").value.trim();
+      const indice = nomi.indexOf(nomeDaCercare);
+
+      if (indice !== -1) {
+        mostraOutput(`🔍 Trovato: ${nomi[indice]}, Età: ${eta[indice]}`);
+      } else {
+        mostraOutput("❌ Persona non trovata.");
+      }
+    }
+
+    function stampaTutteLePersone() {
+      if (nomi.length === 0) {
+        mostraOutput("📭 Nessuna persona registrata.");
+        return;
+      }
+
+      let output = "📋 Elenco delle persone:\n";
+      for (let i = 0; i < nomi.length; i++) {
+        output += `${i + 1}. Nome: ${nomi[i]}, Età: ${eta[i]}\n`;
+      }
+      mostraOutput(output);
+    }
+
+    function calcolaEtaMedia() {
+      if (eta.length === 0) {
+        mostraOutput("⚠️ Nessuna età da calcolare.");
+        return;
+      }
+
+      const somma = eta.reduce((a, b) => a + b, 0);
+      const media = somma / eta.length;
+      mostraOutput(`📊 Età media: ${media.toFixed(2)} anni`);
+    }
+
+    function mostraOutput(messaggio) {
+      document.getElementById("output").textContent = messaggio;
+    }
+  </script>
+
+</body>
+</html>
